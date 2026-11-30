@@ -326,6 +326,7 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
       const result = await agent.post('/api/v1/products').send({
         code: initialCode,
         name: 'Válvula CO · de prueba',
+        referenceCode: 'REF-9382/A',
         categoryId: createdIds.categoryId,
         unitId: createdIds.unitId,
         salePrice: 0,
@@ -334,6 +335,7 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
       })
       expect(result.status).toBe(201)
       expect(result.body.data.stock).toBe(3.125)
+      expect(result.body.data.referenceCode).toBe('REF-9382/A')
       for (const search of [
         'valvula co',
         'VÁLVULA-CO',

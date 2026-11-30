@@ -77,6 +77,12 @@ export function ProductDetailModal({
 
           <dl className="grid overflow-hidden rounded-2xl border border-[#dce9e2] sm:grid-cols-2">
             <Datum label="Código" value={product.code} mono bordered />
+            <Datum
+              label="Código de referencia"
+              value={product.referenceCode ?? 'Sin referencia'}
+              mono
+              bordered
+            />
             <Datum label="Categoría" value={product.category.name} bordered />
             <Datum label="Marca" value={product.brand?.name ?? 'Sin marca'} />
             <Datum

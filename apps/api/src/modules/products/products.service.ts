@@ -31,6 +31,7 @@ function toResponse(product: ProductRecord): ProductResponse {
     id: product.id,
     code: product.code,
     barcode: product.barcode,
+    referenceCode: product.referenceCode,
     name: product.name,
     description: product.description,
     categoryId: product.categoryId,

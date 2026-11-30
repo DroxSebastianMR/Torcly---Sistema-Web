@@ -44,6 +44,7 @@ const inputClass =
 
 const emptyValues: ProductFormValues = {
   code: '',
+  referenceCode: '',
   name: '',
   description: '',
   categoryId: '',
@@ -102,6 +103,7 @@ export function ProductFormModal({
       product
         ? {
             code: product.code,
+            referenceCode: product.referenceCode ?? '',
             name: product.name,
             description: product.description ?? '',
             categoryId: product.categoryId,
@@ -167,6 +169,7 @@ export function ProductFormModal({
       ...fields,
       code: normalizedCode,
       barcode: product?.barcode ?? null,
+      referenceCode: values.referenceCode?.trim() || null,
       name: values.name.trim(),
       description: values.description.trim() || null,
       brandId: values.brandId || null,
@@ -410,6 +413,18 @@ export function ProductFormModal({
             </Field>
           )}
         </div>
+
+        <Field
+          label="Código de referencia"
+          error={fieldError('referenceCode')}
+          hint="Opcional. Código indicado por el fabricante o proveedor."
+        >
+          <Input
+            {...form.register('referenceCode')}
+            placeholder="Ej. 31911-2D000"
+            maxLength={200}
+          />
+        </Field>
 
         <Field label="Código del producto" error={fieldError('code')} required>
           <Input

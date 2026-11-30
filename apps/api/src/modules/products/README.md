@@ -32,3 +32,5 @@ No calcula ni modifica existencias: el stock es responsabilidad de inventory (Sp
 - Integración (`tests/products.integration.test.ts`): se ejecutan solo con `DATABASE_TESTS=true` (crean/limpian datos reales de la BD).
 
 Sprint propietario: 05.
+
+El código de referencia es opcional, admite valores repetidos y se busca junto al código interno.

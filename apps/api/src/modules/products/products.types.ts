@@ -7,6 +7,7 @@ export interface ProductCatalogOption {
 export interface ProductInput {
   code: string
   barcode?: string | null
+  referenceCode?: string | null
   name: string
   description?: string | null
   categoryId: string

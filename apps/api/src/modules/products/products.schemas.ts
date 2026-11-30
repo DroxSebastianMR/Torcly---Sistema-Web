@@ -56,6 +56,7 @@ const productFieldsSchema = z
       (value) => value === null || /^[A-Za-z0-9-]{4,32}$/.test(value),
       'El código de barras no tiene un formato válido.',
     ),
+    referenceCode: optionalText(200).optional(),
     name: z.string().trim().min(2, 'Ingresa el nombre del producto.').max(120),
     description: optionalText(500),
     categoryId: z.uuid('Selecciona una categoría.'),

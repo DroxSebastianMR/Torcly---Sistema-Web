@@ -11,6 +11,7 @@ export interface CatalogItem extends CatalogOption {
 export interface ProductInput {
   code: string
   barcode: string | null
+  referenceCode?: string | null
   name: string
   description: string | null
   categoryId: string

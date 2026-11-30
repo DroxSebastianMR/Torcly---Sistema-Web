@@ -14,6 +14,7 @@ export const productFormSchema = z.object({
       /^[A-Za-z0-9][A-Za-z0-9._-]*$/,
       'Usa letras, números, puntos o guiones.',
     ),
+  referenceCode: z.string().trim().max(200).optional(),
   name: z.string().trim().min(2, 'Ingresa el nombre.').max(120),
   description: z.string().trim().max(500),
   categoryId: z.string().min(1, 'Selecciona una categoría.'),

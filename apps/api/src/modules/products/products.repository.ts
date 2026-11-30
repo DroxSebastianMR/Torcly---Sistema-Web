@@ -54,6 +54,7 @@ function productAuditMetadata(
   product: Pick<
     ProductListRecord,
     | 'id'
+    | 'referenceCode'
     | 'code'
     | 'name'
     | 'categoryId'
@@ -67,6 +68,7 @@ function productAuditMetadata(
   return {
     productId: product.id,
     code: product.code,
+    referenceCode: product.referenceCode,
     name: product.name,
     categoryId: product.categoryId,
     brandId: product.brandId,

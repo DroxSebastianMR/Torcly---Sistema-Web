@@ -37,3 +37,5 @@ Los campos de código y código de barras evitan el envío implícito al presion
 - `components/product-form-modal.test.tsx` — validaciones, normalización de código, payload correcto, Enter no envía y stock de solo lectura al editar.
 
 Sprint propietario: 05.
+
+El formulario permite registrar y modificar un código de referencia opcional del fabricante o proveedor.

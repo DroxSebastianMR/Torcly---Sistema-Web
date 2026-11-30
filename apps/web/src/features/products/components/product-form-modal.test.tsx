@@ -173,6 +173,7 @@ describe('Formulario de productos', () => {
           expect(service.create).toHaveBeenCalledWith({
             code: 'FIL-ACE',
             barcode: null,
+            referenceCode: null,
             name: 'Filtro de aceite',
             description: null,
             categoryId: 'cat1',

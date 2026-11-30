@@ -493,6 +493,7 @@ model Product {
   organizationId               String                        @map("organization_id") @db.Uuid
   code                         String                        @db.VarChar(40)
   barcode                      String?                       @db.VarChar(32)
+  referenceCode                String?                       @map("reference_code") @db.VarChar(200)
   name                         String                        @db.VarChar(120)
   description                  String?                       @db.VarChar(500)
   salePrice                    Decimal                       @map("sale_price") @db.Decimal(12, 2)
