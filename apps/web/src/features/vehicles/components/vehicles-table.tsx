@@ -82,14 +82,14 @@ export function VehiclesTable({
                   <div className="min-w-0">
                     <button
                       type="button"
-                      onClick={() => onOpenOwner(vehicle)}
+                      onClick={() => vehicle.owner && onOpenOwner(vehicle)}
                       className="block max-w-56 truncate text-left font-medium hover:text-primary"
                     >
                       {vehicleOwnerDisplay(vehicle.owner)}
                     </button>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {documentLabel(vehicle.owner.type)}{' '}
-                      {vehicle.owner.documentNumber}
+                      {vehicle.owner ? documentLabel(vehicle.owner.type) : ''}{' '}
+                      {vehicle.owner?.documentNumber ?? ''}
                     </p>
                   </div>
                 </td>
@@ -137,8 +137,8 @@ export function VehiclesTable({
                   {vehicle.brand} {vehicle.model} · {vehicle.year}
                 </p>
                 <p className="mt-1 truncate text-xs text-muted-foreground">
-                  {vehicleOwnerDisplay(vehicle.owner)} ·{' '}
-                  {vehicle.owner.documentNumber}
+                  {vehicleOwnerDisplay(vehicle.owner)}
+                  {vehicle.owner && <> · {vehicle.owner.documentNumber}</>}
                 </p>
               </div>
             </div>
@@ -159,13 +159,15 @@ export function VehiclesTable({
               >
                 <Eye aria-hidden size={15} /> Ver ficha
               </TableActionButton>
-              <button
-                type="button"
-                onClick={() => onOpenOwner(vehicle)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium"
-              >
-                <UsersRound size={15} /> Propietario
-              </button>
+              {vehicle.owner && (
+                <button
+                  type="button"
+                  onClick={() => onOpenOwner(vehicle)}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium"
+                >
+                  <UsersRound size={15} /> Propietario
+                </button>
+              )}
               {canWrite && (
                 <TableActionButton
                   onClick={() => onEdit(vehicle)}

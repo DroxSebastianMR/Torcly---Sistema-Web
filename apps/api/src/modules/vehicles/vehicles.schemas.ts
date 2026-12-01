@@ -51,10 +51,11 @@ export const vehicleInputSchema = z.object({
   brand: brandSchema,
   model: modelSchema,
   year: yearSchema,
-  customerId: z.uuid('Selecciona un propietario válido.'),
+  customerId: z.uuid('Selecciona un propietario válido.').optional().nullable(),
 })
 
 export const vehicleUpdateSchema = z.object({
+  customerId: z.uuid('Selecciona un propietario válido.').optional(),
   plate: plateInputSchema,
   brand: brandSchema,
   model: modelSchema,

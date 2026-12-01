@@ -90,7 +90,7 @@ export default function Page() {
             label: `${vehicle.plate} · ${vehicle.brand} ${vehicle.model}`,
             searchTerms: [
               vehicle.plate,
-              vehicle.owner.documentNumber,
+              vehicle.owner?.documentNumber ?? '',
               vehicleOwnerDisplay(vehicle.owner),
             ],
           }))}

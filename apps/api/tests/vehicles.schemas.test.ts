@@ -75,7 +75,7 @@ describe('Schemas de vehículos', () => {
     expect(badOwner.success).toBe(false)
   })
 
-  it('la actualización no transporta el propietario', () => {
+  it('permite solicitar la asignación del propietario', () => {
     const withoutOwner = vehicleUpdateSchema.parse({
       plate: 'ABC123',
       brand: 'Toyota',
@@ -83,7 +83,7 @@ describe('Schemas de vehículos', () => {
       year: 2021,
       customerId: '2b8a4c19-9d3e-4f1b-8a2c-4f1b2c3d4e5f',
     })
-    expect('customerId' in withoutOwner).toBe(false)
+    expect(withoutOwner.customerId).toBe('2b8a4c19-9d3e-4f1b-8a2c-4f1b2c3d4e5f')
   })
 
   it('aplica valores por defecto al listado', () => {

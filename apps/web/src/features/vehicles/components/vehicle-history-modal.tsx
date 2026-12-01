@@ -122,8 +122,12 @@ export function VehicleHistoryModal({
                   <span className="font-semibold text-foreground">
                     {vehicleOwnerDisplay(vehicle.owner)}
                   </span>{' '}
-                  · {documentLabel(vehicle.owner.type)}{' '}
-                  {vehicle.owner.documentNumber}
+                  {vehicle.owner && (
+                    <>
+                      · {documentLabel(vehicle.owner.type)}{' '}
+                      {vehicle.owner.documentNumber}
+                    </>
+                  )}
                 </p>
               </div>
 

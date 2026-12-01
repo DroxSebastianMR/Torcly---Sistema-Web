@@ -46,7 +46,7 @@ export function VehicleFormModal({
   })
 
   const currentOwnerOption = useMemo(() => {
-    if (!vehicle) return undefined
+    if (!vehicle?.owner || !vehicle.customerId) return undefined
     return {
       value: vehicle.customerId,
       label: `${vehicleOwnerDisplay(vehicle.owner)} · ${vehicle.owner.documentNumber}`,
@@ -84,6 +84,9 @@ export function VehicleFormModal({
             brand: input.brand,
             model: input.model,
             year: input.year,
+            ...(!vehicle.customerId && input.customerId
+              ? { customerId: input.customerId }
+              : {}),
           },
         })
       } else {
@@ -107,9 +110,9 @@ export function VehicleFormModal({
 
   const ownerHint = owners.isError
     ? 'No se pudo cargar los clientes.'
-    : isEditing
+    : vehicle?.customerId
       ? 'El propietario no se puede cambiar al editar.'
-      : undefined
+      : 'Opcional. Puede asignarse después.'
   const ownerError = error('customerId')
 
   return (
@@ -119,8 +122,8 @@ export function VehicleFormModal({
       title={isEditing ? 'Editar vehículo' : 'Registrar vehículo'}
       description={
         isEditing
-          ? 'Actualiza placa, marca, modelo o año. El propietario permanece sin cambios.'
-          : 'Registra una unidad vinculada a un cliente existente del catálogo.'
+          ? 'Actualiza los datos del vehículo y asigna un propietario si aún no tiene uno.'
+          : 'Registra una unidad y asigna un propietario si está disponible.'
       }
       className="max-w-xl"
       footer={
@@ -186,12 +189,7 @@ export function VehicleFormModal({
               placeholder="Ej. 2021"
             />
           </Field>
-          <Field
-            label="Propietario"
-            error={ownerError}
-            hint={ownerHint}
-            required
-          >
+          <Field label="Propietario" error={ownerError} hint={ownerHint}>
             <SmartSelect
               value={customerIdValue}
               aria-label="Propietario del vehículo"
@@ -201,7 +199,7 @@ export function VehicleFormModal({
                   : 'Seleccionar propietario'
               }
               emptyMessage="Sin clientes disponibles."
-              disabled={isEditing}
+              disabled={Boolean(vehicle?.customerId)}
               options={ownerOptions}
               onChange={(customerId) =>
                 form.setValue('customerId', customerId, {
@@ -216,7 +214,7 @@ export function VehicleFormModal({
           La placa identifica la unidad de forma única en todo el sistema.{' '}
           {isEditing
             ? 'Para transferir el vehículo a otro cliente se usará una operación dedicada.'
-            : 'El propietario queda marcado en la ficha y es navegable.'}
+            : 'Puedes asignar un propietario ahora o más adelante.'}
         </p>
       </form>
     </Modal>

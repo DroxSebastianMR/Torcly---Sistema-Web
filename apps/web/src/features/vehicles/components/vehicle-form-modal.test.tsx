@@ -88,8 +88,28 @@ describe('Formulario de vehículos', () => {
     expect(await screen.findByText('Ingresa la marca.')).toBeTruthy()
     expect(await screen.findByText('Ingresa el modelo.')).toBeTruthy()
     expect(await screen.findByText('Ingresa el año.')).toBeTruthy()
-    expect(await screen.findByText('Selecciona el propietario.')).toBeTruthy()
     expect(service.create).not.toHaveBeenCalled()
+  })
+
+  it('registra un vehículo sin propietario', async () => {
+    service.create.mockResolvedValue({ data: {} })
+    renderModal()
+    await userEvent.type(screen.getByLabelText(/^placa/i), 'XYZ789')
+    await userEvent.type(screen.getByLabelText(/^marca/i), 'Toyota')
+    await userEvent.type(screen.getByLabelText(/^modelo/i), 'Yaris')
+    await userEvent.type(screen.getByLabelText(/^año/i), '2021')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Registrar vehículo' }),
+    )
+    await waitFor(() =>
+      expect(service.create).toHaveBeenCalledWith({
+        plate: 'XYZ789',
+        brand: 'Toyota',
+        model: 'Yaris',
+        year: 2021,
+        customerId: null,
+      }),
+    )
   })
 
   it('normaliza la placa y envía el payload correcto al registrar', async () => {

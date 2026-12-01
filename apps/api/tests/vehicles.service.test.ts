@@ -225,7 +225,7 @@ describe('Servicio de vehículos', () => {
 
     const result = await vehiclesService.getById('v1', organizationId)
     expect(result.data.createdAt).toBe('2026-01-02T00:00:00.000Z')
-    expect(result.data.owner.id).toBe('c1')
+    expect(result.data.owner?.id).toBe('c1')
     expect(repository.findById).toHaveBeenCalledWith('v1', organizationId)
   })
 

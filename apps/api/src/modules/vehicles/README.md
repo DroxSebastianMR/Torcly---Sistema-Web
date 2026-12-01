@@ -1,9 +1,8 @@
 # Vehicles (API)
 
-Registro, consulta y actualización de vehículos vinculados de forma obligatoria
-a un cliente existente. La placa se normaliza a su forma canónica y es única;
+Registro, consulta y actualización de vehículos con propietario opcional. La placa se normaliza a su forma canónica y es única;
 el propietario se resuelve en la misma respuesta sin exponer datos fuera de
-permisos. El propietario **no se puede cambiar** al editar un vehículo.
+permisos. Si no existe propietario puede asignarse más adelante. Un propietario ya asignado no puede cambiarse mediante edición.
 
 Depende de `customers` (existencia del propietario) y de la auditoría. Sprint
 propietario: 04.
@@ -26,8 +25,8 @@ vehicles.utils.ts        normalización de placa y rango de años
 | ------ | ---------------------- | ---------------- | ------------------------------------------------------ |
 | GET    | `/api/v1/vehicles`     | `vehicles:read`  | Lista paginada con búsqueda y filtro por cliente       |
 | GET    | `/api/v1/vehicles/:id` | `vehicles:read`  | Detalle de un vehículo                                 |
-| POST   | `/api/v1/vehicles`     | `vehicles:write` | Registra un vehículo de un cliente existente           |
-| PUT    | `/api/v1/vehicles/:id` | `vehicles:write` | Actualiza marca, modelo, año y placa (sin propietario) |
+| POST   | `/api/v1/vehicles`     | `vehicles:write` | Registra un vehículo con propietario opcional           |
+| PUT    | `/api/v1/vehicles/:id` | `vehicles:write` | Actualiza datos y permite asignar propietario si no existe |
 
 ### Entrada
 
@@ -41,7 +40,7 @@ vehicles.utils.ts        normalización de placa y rango de años
   "customerId": "2b8a4c19-…"   // pertenece a un cliente existente
 }
 
-// Actualizar (sin customerId: el propietario es inmutable)
+// Actualizar: customerId puede asignarse solo si aún no hay propietario
 {
   "plate": "ABC123",
   "brand": "Hyundai",
@@ -91,10 +90,9 @@ vehicles.utils.ts        normalización de placa y rango de años
 - `brand` / `model`: obligatorios (máx. 80 / 120 caracteres).
 - `year`: entero entre `VEHICLE_YEAR_MIN` (1950) y `VEHICLE_YEAR_MAX`
   (año actual + 1); ambos extremos válidos.
-- `customerId`: UUID de un cliente existente; si no existe → `404
-CUSTOMER_NOT_FOUND`.
-- En la actualización el cliente **no se acepta**: el esquema descarta
-  `customerId` y el servicio nunca toca `customerId`.
+- `customerId` es opcional. Si se envía, debe identificar un cliente del mismo taller.
+- Se puede asignar al editar un vehículo sin propietario. Si ya tiene uno, la API devuelve `409 VEHICLE_OWNER_ALREADY_ASSIGNED`.
+- En los vehículos sin propietario, `owner` y `customerId` son nulos.
 
 ## Búsqueda y filtros
 

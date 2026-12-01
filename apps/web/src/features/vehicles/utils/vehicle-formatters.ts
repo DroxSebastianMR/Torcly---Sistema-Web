@@ -24,14 +24,16 @@ export function vehicleYearLabel(year: number) {
   return String(year)
 }
 
-export function vehicleOwnerDisplay(owner: VehicleOwner) {
+export function vehicleOwnerDisplay(owner: VehicleOwner | null) {
+  if (!owner) return 'Sin propietario asignado'
   if (owner.type === 'NATURAL') {
     return [owner.firstName, owner.lastName].filter(Boolean).join(' ')
   }
   return owner.legalName ?? 'Sin razón social'
 }
 
-export function vehicleOwnerInitials(owner: VehicleOwner) {
+export function vehicleOwnerInitials(owner: VehicleOwner | null) {
+  if (!owner) return '—'
   if (owner.type === 'NATURAL') {
     return `${owner.firstName?.[0] ?? ''}${owner.lastName?.[0] ?? ''}`.toUpperCase()
   }
@@ -43,14 +45,14 @@ export function mapVehicleFormValues(values: VehicleFormValues): {
   brand: string
   model: string
   year: number
-  customerId: string
+  customerId: string | null
 } {
   return {
     plate: normalizePlate(values.plate),
     brand: values.brand.trim(),
     model: values.model.trim(),
     year: Number(values.year),
-    customerId: values.customerId,
+    customerId: values.customerId || null,
   }
 }
 
@@ -60,6 +62,6 @@ export function mapVehicleToFormValues(vehicle: Vehicle): VehicleFormValues {
     brand: vehicle.brand,
     model: vehicle.model,
     year: String(vehicle.year),
-    customerId: vehicle.customerId,
+    customerId: vehicle.customerId ?? '',
   }
 }

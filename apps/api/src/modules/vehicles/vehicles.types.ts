@@ -16,8 +16,8 @@ export interface VehicleIdentity {
   brand: string
   model: string
   year: number
-  customerId: string
-  owner: VehicleOwner
+  customerId: string | null
+  owner: VehicleOwner | null
   createdAt: string
   updatedAt: string
 }
@@ -34,10 +34,12 @@ export interface VehicleCreateInput {
   brand: string
   model: string
   year: number
-  customerId: string
+  customerId?: string | null
 }
 
-export type VehicleUpdateInput = Omit<VehicleCreateInput, 'customerId'>
+export type VehicleUpdateInput = Omit<VehicleCreateInput, 'customerId'> & {
+  customerId?: string
+}
 
 export interface VehicleListResponse {
   data: VehicleIdentity[]

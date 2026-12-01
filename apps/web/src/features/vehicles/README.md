@@ -1,9 +1,8 @@
 # Vehicles (web)
 
-Listado, búsqueda, registro, ficha y actualización de vehículos vinculados de
-forma obligatoria a clientes. La placa se normaliza en mayúsculas sin espacios
+Listado, búsqueda, registro, ficha y actualización de vehículos con propietario opcional. La placa se normaliza en mayúsculas sin espacios
 ni guiones y es única; el propietario se muestra y navega hacia su ficha, pero
-**no se puede cambiar** al editar. Sprint propietario: 04.
+puede asignarse al editar si está vacío. Un propietario ya asignado no se puede cambiar. Sprint propietario: 04.
 
 ## Archivos principales
 
@@ -27,10 +26,8 @@ utils/vehicle-formatters.ts      normalización de placa y formatos
 - **Placa canónica**: se normaliza (mayúsculas, sin espacios ni guiones) y se
   valida con `/^[A-Z0-9]{5,8}$/` (1950..año actual + 1). El backend garantiza
   unicidad; las colisiones muestran el mensaje de la API.
-- **Propietario obligatorio**: selector reutilizable conectado a `customers`
-  (carga los primeros 100 clientes; con más de 10 opciones el `SmartSelect`
-  activa la búsqueda). En edición queda **deshabilitado** y no se envía al
-  actualizar.
+- **Propietario opcional**: puede seleccionarse al crear o asignarse después al editar. Si el vehículo ya tiene propietario, el selector permanece deshabilitado.
+- Los vehículos sin propietario no generan recordatorios de mantenimiento hasta que se asigne un cliente.
 - **Historial técnico**: se muestra como estado explícito "en blanco" y no se
   fabrica información.
 - **Permisos**: `vehicles:read` para listado, detalle y ficha de cliente;

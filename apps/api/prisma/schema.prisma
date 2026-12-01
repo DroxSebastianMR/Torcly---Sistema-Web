@@ -426,8 +426,8 @@ model Vehicle {
   model        String        @db.VarChar(120)
   year         Int           @map("year")
   mileage      Int?          @map("mileage")
-  customerId   String        @map("customer_id") @db.Uuid
-  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerId   String?       @map("customer_id") @db.Uuid
+  customer     Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   appointments Appointment[]
   workOrders   WorkOrder[]

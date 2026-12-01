@@ -26,14 +26,16 @@ function toResponse(vehicle: VehicleRecord): VehicleIdentity {
     model: vehicle.model,
     year: vehicle.year,
     customerId: vehicle.customerId,
-    owner: {
-      id: vehicle.customer.id,
-      type: vehicle.customer.type,
-      documentNumber: vehicle.customer.documentNumber,
-      firstName: vehicle.customer.firstName,
-      lastName: vehicle.customer.lastName,
-      legalName: vehicle.customer.legalName,
-    },
+    owner: vehicle.customer
+      ? {
+          id: vehicle.customer.id,
+          type: vehicle.customer.type,
+          documentNumber: vehicle.customer.documentNumber,
+          firstName: vehicle.customer.firstName,
+          lastName: vehicle.customer.lastName,
+          legalName: vehicle.customer.legalName,
+        }
+      : null,
     createdAt: vehicle.createdAt.toISOString(),
     updatedAt: vehicle.updatedAt.toISOString(),
   }

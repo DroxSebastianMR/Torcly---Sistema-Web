@@ -20,6 +20,7 @@ export const preventiveMaintenanceService = {
     const vehicles = await databaseService.client.vehicle.findMany({
       where: {
         organizationId,
+        customerId: { not: null },
         ...(search
           ? {
               OR: [
@@ -59,62 +60,64 @@ export const preventiveMaintenanceService = {
       orderBy: { updatedAt: 'desc' },
     })
 
-    const allItems: PreventiveMaintenanceItem[] = vehicles.map((vehicle) => {
-      const lastOrder = vehicle.workOrders[0]
-      const referenceDate =
-        lastOrder?.deliveredAt ?? lastOrder?.createdAt ?? vehicle.createdAt
-      const daysSinceLastService = Math.max(
-        0,
-        Math.floor(
-          (Date.now() - new Date(referenceDate).getTime()) /
-            (1000 * 60 * 60 * 24),
-        ),
-      )
+    const allItems: PreventiveMaintenanceItem[] = vehicles
+      .filter((vehicle) => vehicle.customer !== null)
+      .map((vehicle) => {
+        const customer = vehicle.customer!
+        const lastOrder = vehicle.workOrders[0]
+        const referenceDate =
+          lastOrder?.deliveredAt ?? lastOrder?.createdAt ?? vehicle.createdAt
+        const daysSinceLastService = Math.max(
+          0,
+          Math.floor(
+            (Date.now() - new Date(referenceDate).getTime()) /
+              (1000 * 60 * 60 * 24),
+          ),
+        )
 
-      let priority: MaintenancePriority = 'UP_TO_DATE'
-      if (daysSinceLastService >= 180) {
-        priority = 'CRITICAL'
-      } else if (daysSinceLastService >= 150) {
-        priority = 'WARNING'
-      }
+        let priority: MaintenancePriority = 'UP_TO_DATE'
+        if (daysSinceLastService >= 180) {
+          priority = 'CRITICAL'
+        } else if (daysSinceLastService >= 150) {
+          priority = 'WARNING'
+        }
 
-      const hasOilOrPeriodicService = lastOrder?.lines.some(
-        (line) =>
-          line.service?.name?.toLowerCase().includes('aceite') ||
-          line.service?.name?.toLowerCase().includes('preventivo'),
-      )
+        const hasOilOrPeriodicService = lastOrder?.lines.some(
+          (line) =>
+            line.service?.name?.toLowerCase().includes('aceite') ||
+            line.service?.name?.toLowerCase().includes('preventivo'),
+        )
 
-      const recommendedService = hasOilOrPeriodicService
-        ? 'Cambio de aceite y filtros (Servicio periódico)'
-        : 'Mantenimiento preventivo general y chequeo de fluidos'
+        const recommendedService = hasOilOrPeriodicService
+          ? 'Cambio de aceite y filtros (Servicio periódico)'
+          : 'Mantenimiento preventivo general y chequeo de fluidos'
 
-      const customerName =
-        `${vehicle.customer.firstName} ${vehicle.customer.lastName}`.trim()
-      const suggestedMessage = `Hola ${customerName}, te saludamos de ${organizationName}. Te recordamos que tu vehículo ${vehicle.brand} ${vehicle.model} (Placa ${vehicle.plate}) ya cumplió ${daysSinceLastService} días desde su última atención. Le corresponde su ${recommendedService}. ¿Te gustaría agendar una cita esta semana?`
+        const customerName = `${customer.firstName} ${customer.lastName}`.trim()
+        const suggestedMessage = `Hola ${customerName}, te saludamos de ${organizationName}. Te recordamos que tu vehículo ${vehicle.brand} ${vehicle.model} (Placa ${vehicle.plate}) ya cumplió ${daysSinceLastService} días desde su última atención. Le corresponde su ${recommendedService}. ¿Te gustaría agendar una cita esta semana?`
 
-      return {
-        vehicleId: vehicle.id,
-        plate: vehicle.plate,
-        brand: vehicle.brand,
-        model: vehicle.model,
-        year: vehicle.year,
-        customer: {
-          id: vehicle.customer.id,
-          name: customerName || 'Cliente sin nombre',
-          phone: vehicle.customer.phone,
-          email: vehicle.customer.email,
-        },
-        lastServiceDate: lastOrder
-          ? (lastOrder.deliveredAt ?? lastOrder.createdAt).toISOString()
-          : null,
-        lastOrderCode: lastOrder?.code ?? null,
-        lastMileage: lastOrder?.currentMileage ?? vehicle.mileage ?? null,
-        daysSinceLastService,
-        priority,
-        recommendedService,
-        suggestedMessage,
-      }
-    })
+        return {
+          vehicleId: vehicle.id,
+          plate: vehicle.plate,
+          brand: vehicle.brand,
+          model: vehicle.model,
+          year: vehicle.year,
+          customer: {
+            id: customer.id,
+            name: customerName || 'Cliente sin nombre',
+            phone: customer.phone,
+            email: customer.email,
+          },
+          lastServiceDate: lastOrder
+            ? (lastOrder.deliveredAt ?? lastOrder.createdAt).toISOString()
+            : null,
+          lastOrderCode: lastOrder?.code ?? null,
+          lastMileage: lastOrder?.currentMileage ?? vehicle.mileage ?? null,
+          daysSinceLastService,
+          priority,
+          recommendedService,
+          suggestedMessage,
+        }
+      })
 
     const metrics: PreventiveMaintenanceMetrics = {
       totalVehiclesAnalyzed: allItems.length,

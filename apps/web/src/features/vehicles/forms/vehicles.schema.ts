@@ -74,14 +74,6 @@ export const vehicleFormSchema = z
         message: `El año debe estar entre ${VEHICLE_YEAR_MIN} y ${VEHICLE_YEAR_MAX}.`,
       })
     }
-
-    if (!values.customerId) {
-      context.addIssue({
-        code: 'custom',
-        path: ['customerId'],
-        message: 'Selecciona el propietario.',
-      })
-    }
   })
 
 export type VehicleFormValues = {

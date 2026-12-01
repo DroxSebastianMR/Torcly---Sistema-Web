@@ -260,6 +260,42 @@ describeWithDatabase('Vehículos integrados con PostgreSQL', () => {
     expect(duplicate.body.error.code).toBe('VEHICLE_PLATE_DUPLICATE')
   }, 60_000)
 
+  it('registra sin propietario y permite asignarlo una sola vez', async () => {
+    const agent = request.agent(app)
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ identifier: identity.username, password })
+    const input = {
+      plate: `ZZ${suffix.slice(0, 5)}`,
+      brand: 'Toyota',
+      model: 'Yaris',
+      year: 2021,
+    }
+    let vehicleId = ''
+    try {
+      const created = await agent.post('/api/v1/vehicles').send(input)
+      expect(created.status).toBe(201)
+      expect(created.body.data.owner).toBeNull()
+      vehicleId = created.body.data.id
+      const detail = await agent.get(`/api/v1/vehicles/${vehicleId}`)
+      expect(detail.body.data.owner).toBeNull()
+      const assigned = await agent
+        .put(`/api/v1/vehicles/${vehicleId}`)
+        .send({ ...input, customerId: createdIds.customerId })
+      expect(assigned.status).toBe(200)
+      expect(assigned.body.data.customerId).toBe(createdIds.customerId)
+      const repeated = await agent
+        .put(`/api/v1/vehicles/${vehicleId}`)
+        .send({ ...input, customerId: createdIds.customerId })
+      expect(repeated.status).toBe(409)
+    } finally {
+      if (vehicleId)
+        await databaseService.client.vehicle.delete({
+          where: { id: vehicleId },
+        })
+    }
+  }, 60_000)
+
   it('rechaza placa inválida, año fuera de rango y propietario inexistente', async () => {
     const adminAgent = request.agent(app)
     await adminAgent.post('/api/v1/auth/login').send({
@@ -292,7 +328,7 @@ describeWithDatabase('Vehículos integrados con PostgreSQL', () => {
       brand: 'Toyota',
       model: 'Corolla',
       year: 2021,
-      customerId: '6f7c8d9e-4f1b-8a2c-4f1b-2c3d4e5f6a7b',
+      customerId: '6f7c8d9e-4f1b-4a2c-8f1b-2c3d4e5f6a7b',
     })
     expect(missingOwner.status).toBe(404)
     expect(missingOwner.body.error.code).toBe('CUSTOMER_NOT_FOUND')
@@ -383,10 +419,12 @@ describeWithDatabase('Vehículos integrados con PostgreSQL', () => {
         brand: 'Hyundai',
         model: 'Tucson',
         year: 2023,
-        customerId: '6f7c8d9e-4f1b-8a2c-4f1b-2c3d4e5f6a7b',
+        customerId: '6f7c8d9e-4f1b-4a2c-8f1b-2c3d4e5f6a7b',
       })
-    expect(withOwnerChange.status).toBe(200)
-    expect(withOwnerChange.body.data.customerId).toBe(createdIds.customerId)
+    expect(withOwnerChange.status).toBe(409)
+    expect(withOwnerChange.body.error.code).toBe(
+      'VEHICLE_OWNER_ALREADY_ASSIGNED',
+    )
 
     const notFound = await adminAgent.get(
       '/api/v1/vehicles/2b8a4c19-9d3e-4f1b-8a2c-4f1b2c3d4e5f',
@@ -400,7 +438,6 @@ describeWithDatabase('Vehículos integrados con PostgreSQL', () => {
     })
     expect(events.map((event) => event.event)).toEqual([
       'VEHICLE_CREATED',
-      'VEHICLE_UPDATED',
       'VEHICLE_UPDATED',
     ])
   }, 60_000)

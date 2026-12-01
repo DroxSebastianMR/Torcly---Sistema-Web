@@ -146,6 +146,7 @@ export default function Page() {
               <button
                 type="button"
                 onClick={() =>
+                  details.customerId &&
                   navigate(`${paths.customers}/${details.customerId}`)
                 }
                 className="block max-w-64 truncate text-left font-semibold text-foreground hover:text-primary"
@@ -153,8 +154,12 @@ export default function Page() {
                 {vehicleOwnerDisplay(details.owner)}
               </button>
               <p className="mt-1 text-xs text-muted-foreground">
-                {documentLabel(details.owner.type)}{' '}
-                {details.owner.documentNumber} · abrir ficha del cliente
+                {details.owner && (
+                  <>
+                    {documentLabel(details.owner.type)}{' '}
+                    {details.owner.documentNumber} · abrir ficha del cliente
+                  </>
+                )}
               </p>
             </div>
           </div>

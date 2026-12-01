@@ -1,3 +1,4 @@
+import { AppError } from '../../shared/errors/app-error.js'
 import { type AuditEventType, Prisma } from '../../generated/prisma/client.js'
 import { databaseService } from '../../infrastructure/database/prisma.service.js'
 import type { RequestContext } from '../auth/auth.types.js'
@@ -137,10 +138,12 @@ export const vehiclesRepository = {
     context: RequestContext,
   ) {
     return databaseService.transaction(async (transaction) => {
-      const customer = await transaction.customer.findFirst({
-        where: { id: input.customerId, organizationId },
-      })
-      if (!customer) {
+      const customer = input.customerId
+        ? await transaction.customer.findFirst({
+            where: { id: input.customerId, organizationId },
+          })
+        : null
+      if (input.customerId && !customer) {
         throw new Prisma.PrismaClientKnownRequestError('Customer not found', {
           code: 'P2003',
           clientVersion: Prisma.prismaVersion.client,
@@ -175,6 +178,16 @@ export const vehiclesRepository = {
   ) {
     return databaseService.transaction(async (transaction) => {
       if (input.customerId) {
+        const current = await transaction.vehicle.findFirst({
+          where: { id, organizationId },
+          select: { customerId: true },
+        })
+        if (current?.customerId)
+          throw new AppError(
+            409,
+            'VEHICLE_OWNER_ALREADY_ASSIGNED',
+            'El vehículo ya tiene un propietario asignado.',
+          )
         const customer = await transaction.customer.findFirst({
           where: { id: String(input.customerId), organizationId },
         })
@@ -189,7 +202,11 @@ export const vehiclesRepository = {
         'vehicles.update.record',
         () =>
           transaction.vehicle.updateMany({
-            where: { id, organizationId },
+            where: {
+              id,
+              organizationId,
+              ...(input.customerId ? { customerId: null } : {}),
+            },
             data: input,
           }),
       )
