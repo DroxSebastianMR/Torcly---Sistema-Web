@@ -35,6 +35,7 @@ const movementResponseSelect = {
 const existenceSelect = {
   id: true,
   code: true,
+  referenceCode: true,
   name: true,
   minimumStock: true,
   active: true,
@@ -158,6 +159,7 @@ export const inventoryRepository = {
       return {
         productId: product.id,
         code: product.code,
+        referenceCode: product.referenceCode,
         name: product.name,
         unit: product.unit,
         active: product.active,

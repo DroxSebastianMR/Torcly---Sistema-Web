@@ -63,7 +63,7 @@ export function ExistenceTable({
                         </p>
                       )}
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {item.code}
+                        {item.referenceCode?.trim() || 'Sin código'}
                         {item.active ? '' : ' · Inactivo'}
                       </p>
                     </div>
@@ -126,7 +126,7 @@ export function ExistenceTable({
               <div className="min-w-0">
                 <p className="max-w-full truncate font-semibold">{item.name}</p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {item.code}
+                  {item.referenceCode?.trim() || 'Sin código'}
                 </p>
               </div>
               <span

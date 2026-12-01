@@ -22,6 +22,7 @@ export interface InventoryProductRef {
 export interface ExistenceItem {
   productId: string
   code: string
+  referenceCode?: string | null
   name: string
   unit: ProductUnitRef
   active: boolean

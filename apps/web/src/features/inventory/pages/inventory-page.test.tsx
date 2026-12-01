@@ -28,6 +28,7 @@ vi.mock('../components/movement-form-modal', () => ({
 const item = {
   productId: 'p1',
   code: 'REP-001',
+  referenceCode: 'REF-123',
   name: 'Filtro de aceite',
   unit: { name: 'Unidad', symbol: 'und' },
   active: true,
@@ -176,6 +177,7 @@ describe('Página de inventario', () => {
             ...item,
             productId: 'p2',
             code: 'REP-002',
+            referenceCode: null,
             name: 'Balata',
             stock: 1,
             minimumStock: 4,
@@ -201,7 +203,8 @@ describe('Página de inventario', () => {
     renderPage()
 
     expect(screen.getAllByText('Filtro de aceite').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('REP-001').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('REF-123').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Sin código').length).toBeGreaterThan(0)
     expect(screen.getByText('En orden')).toBeTruthy()
     expect(screen.getAllByText('Stock bajo').length).toBeGreaterThan(0)
     expect(screen.getByText('Por debajo del mínimo')).toBeTruthy()

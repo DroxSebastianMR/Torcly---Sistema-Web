@@ -34,6 +34,7 @@ vi.mock('../components/product-catalog-modal', () => ({
 const productMock = {
   id: 'p1',
   code: 'REP-001',
+  referenceCode: 'REF-123',
   barcode: null,
   name: 'Filtro de aceite',
   description: null,
@@ -176,7 +177,7 @@ describe('Página de productos', () => {
 
     renderPage()
 
-    expect(screen.getAllByText('REP-001').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('REF-123').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Filtro de aceite').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Stock bajo').length).toBeGreaterThan(0)
     expect(

@@ -75,7 +75,7 @@ export function ProductsTable({
                         {product.name}
                       </button>
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {product.code}
+                        {product.referenceCode?.trim() || 'Sin código'}
                       </p>
                     </div>
                   </div>
@@ -147,7 +147,7 @@ export function ProductsTable({
                   {product.name}
                 </button>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {product.code}
+                  {product.referenceCode?.trim() || 'Sin código'}
                 </p>
               </div>
               <StatusBadge active={product.active} />
