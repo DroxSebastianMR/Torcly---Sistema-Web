@@ -36,6 +36,7 @@ export interface ReplenishmentPagination {
 }
 
 export interface ReplenishmentRecommendation {
+  referenceCode?: string | null
   code: string
   name: string
   unitLabel: string | null
@@ -136,6 +137,7 @@ export interface ReplenishmentRunDetailFilters {
 }
 
 export interface ReplenishmentProductRow {
+  referenceCode?: string | null
   id: string
   code: string
   name: string

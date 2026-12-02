@@ -208,7 +208,7 @@ export const inventoryService = {
               type: 'STOCK_LOW',
               preferenceKey: 'stockLow',
               title: 'Stock bajo en inventario',
-              message: `El producto ${movement.product.name} (${movement.product.code}) tiene stock bajo (${registration.stockAfter} <= ${registration.minimumStock}).`,
+              message: `El producto ${movement.product.name} (${movement.product.referenceCode?.trim() || 'Sin código'}) tiene stock bajo (${registration.stockAfter} <= ${registration.minimumStock}).`,
               link: '/inventario',
             }),
           )

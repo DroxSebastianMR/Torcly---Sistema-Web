@@ -33,6 +33,7 @@ const runSelect = {
 } satisfies Prisma.ReplenishmentRunSelect
 
 const recommendationSelect = {
+  product: { select: { referenceCode: true } },
   productCode: true,
   productName: true,
   unitLabel: true,
@@ -71,6 +72,7 @@ function dayRange(from: string, to: string): { gte: Date; lte: Date } {
 function toRecommendation(row: RecommendationRow): ReplenishmentRecommendation {
   return {
     code: row.productCode,
+    referenceCode: row.product?.referenceCode ?? null,
     name: row.productName,
     unitLabel: row.unitLabel,
     eligible: row.eligible,
@@ -150,6 +152,7 @@ export const replenishmentRepository = {
             select: {
               id: true,
               code: true,
+              referenceCode: true,
               name: true,
               minimumStock: true,
               active: true,
@@ -227,6 +230,7 @@ export const replenishmentRepository = {
         products: products.map((product) => ({
           id: product.id,
           code: product.code,
+          referenceCode: product.referenceCode,
           name: product.name,
           minimumStock: Number(product.minimumStock),
           active: product.active,
@@ -396,10 +400,7 @@ export const replenishmentRepository = {
                   },
                 },
                 {
-                  productCode: {
-                    contains: filters.search,
-                    mode: 'insensitive',
-                  },
+                  product: { referenceCode: { contains: filters.search, mode: 'insensitive' } },
                 },
               ],
             }

@@ -52,7 +52,7 @@ const saleDetailInclude = {
       legalName: true,
     },
   },
-  lines: { orderBy: { createdAt: 'asc' } },
+  lines: { orderBy: { createdAt: 'asc' }, include: { product: { select: { referenceCode: true } } } },
 } satisfies Prisma.SaleInclude
 
 function buildSaleWhere(
@@ -856,6 +856,7 @@ export const salesRepository = {
         select: {
           id: true,
           code: true,
+          referenceCode: true,
           name: true,
           active: true,
           salePrice: true,
@@ -909,6 +910,7 @@ export const salesRepository = {
           return {
             productId: product.id,
             code: product.code,
+            referenceCode: product.referenceCode,
             name: product.name,
             unit: product.unit,
             active: product.active,

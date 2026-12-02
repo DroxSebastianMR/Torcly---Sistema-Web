@@ -42,9 +42,9 @@ export function RunDetailModal({ code, onClose }: RunDetailModalProps) {
   const suggestions: readonly SmartSelectOption[] = (
     detail.data?.items ?? []
   ).map((item) => ({
-    value: item.code,
-    label: `${item.name} · ${item.code}`,
-    searchTerms: [item.code, item.name],
+    value: item.referenceCode || item.name,
+    label: `${item.name} · ${item.referenceCode || 'Sin código'}`,
+    searchTerms: [item.referenceCode || '', item.name],
   }))
 
   const run = detail.data?.run

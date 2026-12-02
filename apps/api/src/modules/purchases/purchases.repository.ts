@@ -28,6 +28,7 @@ const supplierSelect = {
 const purchaseLineSelect = {
   id: true,
   productId: true,
+  product: { select: { referenceCode: true } },
   productCode: true,
   productName: true,
   unitLabel: true,

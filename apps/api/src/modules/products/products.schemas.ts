@@ -51,7 +51,8 @@ const productFieldsSchema = z
         /^[A-Za-z0-9][A-Za-z0-9._-]*$/,
         'Usa letras, números, puntos, guiones o guion bajo.',
       )
-      .transform((value) => value.toUpperCase()),
+      .transform((value) => value.toUpperCase())
+      .optional(),
     barcode: optionalText(32).refine(
       (value) => value === null || /^[A-Za-z0-9-]{4,32}$/.test(value),
       'El código de barras no tiene un formato válido.',

@@ -15,6 +15,7 @@ export interface ProductUnitRef {
 export interface InventoryProductRef {
   id: string
   code: string
+  referenceCode?: string | null
   name: string
   unit: ProductUnitRef
 }

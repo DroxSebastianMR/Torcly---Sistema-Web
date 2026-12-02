@@ -51,13 +51,11 @@ describe('Formulario de productos', () => {
     }
   })
 
-  it('rechaza códigos demasiado cortos o con caracteres inválidos', () => {
+  it('acepta códigos de referencia con separadores', () => {
     expect(
-      productFormSchema.safeParse({ ...validForm, code: 'A' }).success,
-    ).toBe(false)
-    expect(
-      productFormSchema.safeParse({ ...validForm, code: 'REP_001*' }).success,
-    ).toBe(false)
+      productFormSchema.safeParse({ ...validForm, referenceCode: 'AC/123-45' })
+        .success,
+    ).toBe(true)
   })
 
   it('exige categoría y unidad para el registro', () => {

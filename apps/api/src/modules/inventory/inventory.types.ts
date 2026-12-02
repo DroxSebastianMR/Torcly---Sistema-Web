@@ -33,6 +33,7 @@ export interface MovementInput {
 export interface MovementProductRef {
   id: string
   code: string
+  referenceCode: string | null
   name: string
   unit: { name: string; symbol: string }
 }

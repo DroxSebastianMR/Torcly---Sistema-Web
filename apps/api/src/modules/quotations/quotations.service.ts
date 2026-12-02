@@ -53,7 +53,7 @@ function toItemResponse(item: QuotationItemRecord): QuotationItemResponse {
     productId: item.productId ?? null,
     serviceId: item.serviceId ?? null,
     name: item.name,
-    code: item.code,
+    code: item.type === 'PRODUCT' ? item.product?.referenceCode?.trim() || 'Sin código' : item.code,
     unitLabel: item.unitLabel ?? null,
     unitPrice: Number(item.unitPrice),
     quantity: Number(item.quantity),

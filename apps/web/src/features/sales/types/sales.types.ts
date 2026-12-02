@@ -101,6 +101,7 @@ export interface DataResponse<T> {
 export interface SaleCatalogProduct {
   productId: string
   code: string
+  referenceCode?: string | null
   name: string
   unit: { name: string; symbol: string }
   active: boolean

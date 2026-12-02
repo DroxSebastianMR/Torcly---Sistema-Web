@@ -99,10 +99,10 @@ export function SaleFormModal({ open, sale, onClose }: SaleFormModalProps) {
     () =>
       (catalog.data?.products ?? []).map((product) => ({
         value: product.productId,
-        label: `${product.name} · ${product.code}`,
+        label: `${product.name} · ${product.referenceCode?.trim() || 'Sin código'}`,
         meta: currencyFormatter.format(product.salePrice),
         searchTerms: [
-          product.code,
+          product.referenceCode ?? '',
           product.name,
           product.unit.symbol,
           currencyFormatter.format(product.salePrice),
@@ -202,7 +202,7 @@ export function SaleFormModal({ open, sale, onClose }: SaleFormModalProps) {
           type: 'PRODUCT',
           referenceId: product.productId,
           name: product.name,
-          code: product.code,
+          code: product.referenceCode?.trim() || 'Sin código',
           unitLabel: product.unit.symbol,
           unitPrice: product.salePrice,
           stock: product.stock,

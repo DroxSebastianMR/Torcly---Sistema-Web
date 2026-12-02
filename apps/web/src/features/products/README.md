@@ -1,10 +1,10 @@
 # Products (web)
 
-Catálogo de productos: alta, búsqueda combinable, detalle en diálogo, actualización y desactivación sin borrado. Acepta código digitado o recibido desde un lector USB tipo teclado.
+Catálogo de productos: alta, búsqueda combinable, detalle en diálogo, actualización y desactivación sin borrado. Permite registrar un código de referencia opcional del fabricante o proveedor.
 
 ## Páginas y rutas
 
-- `/productos` — listado con búsqueda (código, nombre, categoría), paginación, estado, detalle en diálogo y acciones de escritura según permiso. El detalle reutiliza los datos ya cargados en la fila, sin disparar otra navegación ni consulta.
+- `/productos` — listado con búsqueda (código de referencia, nombre, categoría), paginación, estado, detalle en diálogo y acciones de escritura según permiso. El detalle reutiliza los datos ya cargados en la fila, sin disparar otra navegación ni consulta.
 
 ## Permisos
 
@@ -27,14 +27,14 @@ comprensible sin percibir color.
 
 ## Compatibilidad con lector USB
 
-Los campos de código y código de barras evitan el envío implícito al presionar Enter (`stopImplicitSubmit`), de modo que un escáner tipo teclado puede escribir el código completo y la validación se dispara al enfocar el campo (RHF) en lugar de enviar el formulario a mitad de la lectura.
+El campo de código de referencia evita el envío implícito al presionar Enter.
 
 ## Pruebas
 
 - `services/products.service.test.ts` — contrato HTTP del servicio (list, get, create, update, status, opciones).
 - `forms/product.schema.test.ts` — validación del formulario web.
 - `pages/products-page.test.tsx` — listado, permisos, búsqueda, detalle en diálogo y confirmación de desactivación.
-- `components/product-form-modal.test.tsx` — validaciones, normalización de código, payload correcto, Enter no envía y stock de solo lectura al editar.
+- `components/product-form-modal.test.tsx` — validaciones, código de referencia opcional, payload correcto, Enter no envía y stock de solo lectura al editar.
 
 Sprint propietario: 05.
 

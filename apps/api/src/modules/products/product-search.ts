@@ -23,8 +23,6 @@ export async function searchProductPage(
   if (!search) return undefined
   const fields = [
     Prisma.sql`p.name`,
-    Prisma.sql`p.code`,
-    Prisma.sql`p.barcode`,
     Prisma.sql`p.reference_code`,
     Prisma.sql`c.name`,
   ]

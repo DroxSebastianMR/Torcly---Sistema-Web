@@ -140,7 +140,7 @@ export const vehiclesService = {
             parts.push({
               id: line.id,
               name: line.name,
-              code: line.code,
+              code: line.product?.referenceCode ?? 'Sin código',
               unitLabel: line.unitLabel,
               quantity: Number(line.quantity),
               unitPrice: Number(line.unitPrice),

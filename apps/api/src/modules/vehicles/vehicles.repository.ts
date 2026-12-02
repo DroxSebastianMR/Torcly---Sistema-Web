@@ -118,6 +118,7 @@ export const vehiclesRepository = {
             },
             lines: {
               orderBy: { createdAt: 'asc' },
+              include: { product: { select: { referenceCode: true } } },
             },
           },
         },

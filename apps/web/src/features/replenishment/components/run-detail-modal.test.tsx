@@ -28,6 +28,7 @@ const detail: ReplenishmentRunDetail = {
   items: [
     {
       code: 'RPLA-001',
+  referenceCode: 'REF-123',
       name: 'Filtro de aceite',
       unitLabel: 'und',
       eligible: true,
@@ -100,7 +101,7 @@ describe('Modal de detalle de corrida de reabastecimiento', () => {
       screen.getByRole('heading', { name: 'Corrida RAB-000001' }),
     ).toBeTruthy()
     expect(screen.getAllByText('Filtro de aceite').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('RPLA-001').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('REF-123').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Elegible').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Crítica').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Balata').length).toBeGreaterThan(0)

@@ -106,7 +106,6 @@ describe('Formulario de productos', () => {
     renderModal()
     await user.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
-    expect(await screen.findByText(/Ingresa un código válido/)).toBeTruthy()
     expect(await screen.findByText('Ingresa el nombre.')).toBeTruthy()
     expect(await screen.findByText('Selecciona una categoría.')).toBeTruthy()
     expect(await screen.findByText('Selecciona una unidad.')).toBeTruthy()
@@ -154,12 +153,6 @@ describe('Formulario de productos', () => {
       )
       await user.type(screen.getByLabelText(/^precio de venta/i), '35.5')
       await selectCategoryAndUnit(user)
-      await waitFor(() =>
-        expect(
-          (screen.getByLabelText(/^código del producto/i) as HTMLInputElement)
-            .value,
-        ).toBe('FIL-ACE'),
-      )
       const submitButton = screen.getByRole('button', {
         name: 'Guardar producto',
       })
@@ -171,7 +164,6 @@ describe('Formulario de productos', () => {
       await waitFor(
         () =>
           expect(service.create).toHaveBeenCalledWith({
-            code: 'FIL-ACE',
             barcode: null,
             referenceCode: null,
             name: 'Filtro de aceite',
@@ -192,25 +184,10 @@ describe('Formulario de productos', () => {
     },
   )
 
-  it('genera un código compacto de solo lectura', async () => {
-    const user = userEvent.setup()
+  it('muestra solo el código de referencia', () => {
     renderModal()
-
-    await user.type(
-      screen.getByLabelText(/^nombre del producto/i),
-      'Filtro de aceite CA 2022',
-    )
-
-    await waitFor(() =>
-      expect(
-        (screen.getByLabelText(/^código del producto/i) as HTMLInputElement)
-          .value,
-      ).toBe('FIL-CA2022'),
-    )
-    expect(screen.getByLabelText(/^código del producto/i)).toHaveProperty(
-      'readOnly',
-      true,
-    )
+    expect(screen.queryByLabelText(/^código del producto/i)).toBeNull()
+    expect(screen.getByLabelText(/^código de referencia/i)).toBeTruthy()
   })
 
   it('presenta los campos según la jerarquía de registro definida', () => {
@@ -224,7 +201,7 @@ describe('Formulario de productos', () => {
       screen.getByLabelText(/^descripción/i),
       screen.getByLabelText(/^precio de venta/i),
       screen.getByLabelText(/^stock mínimo/i),
-      screen.getByLabelText(/^código del producto/i),
+      screen.getByLabelText(/^código de referencia/i),
     ]
 
     fields.slice(0, -1).forEach((field, index) => {
@@ -246,14 +223,7 @@ describe('Formulario de productos', () => {
     service.update.mockResolvedValue({ data: {} })
     const { onClose } = renderModal({ product: existingProduct })
 
-    expect(
-      (screen.getByLabelText(/^código del producto/i) as HTMLInputElement)
-        .value,
-    ).toBe('REP-001')
-    expect(screen.getByLabelText(/^código del producto/i)).toHaveProperty(
-      'readOnly',
-      true,
-    )
+    expect(screen.queryByLabelText(/^código del producto/i)).toBeNull()
     expect(screen.getByText('Existencia disponible')).toBeTruthy()
     expect(screen.getByText('12 und')).toBeTruthy()
     expect(screen.getByText('Solo lectura')).toBeTruthy()
@@ -276,7 +246,6 @@ describe('Formulario de productos', () => {
       expect(service.update).toHaveBeenCalledWith(
         'p1',
         expect.objectContaining({
-          code: 'REP-001',
           name: 'Filtro premium',
           salePrice: 35.5,
           unitId: 'unit1',

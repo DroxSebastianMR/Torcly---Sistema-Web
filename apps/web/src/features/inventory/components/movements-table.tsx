@@ -78,7 +78,7 @@ export function MovementsTable({ movements, loading }: MovementsTableProps) {
                     {movement.product.name}
                   </p>
                   <p className="mt-1 font-mono text-xs text-muted-foreground">
-                    {movement.product.code}
+                    {movement.product.referenceCode?.trim() || 'Sin código'}
                   </p>
                 </td>
                 <td
@@ -118,7 +118,7 @@ export function MovementsTable({ movements, loading }: MovementsTableProps) {
                   {movement.product.name}
                 </p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {movement.product.code}
+                  {movement.product.referenceCode?.trim() || 'Sin código'}
                 </p>
               </div>
               <span

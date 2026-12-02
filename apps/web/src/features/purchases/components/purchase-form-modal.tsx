@@ -115,7 +115,7 @@ export function PurchaseFormModal({
     setValue(`lines.${index}.productId`, productId)
     if (selected) {
       setValue(`lines.${index}.productName`, selected.name)
-      setValue(`lines.${index}.productCode`, selected.code)
+      setValue(`lines.${index}.productCode`, selected.referenceCode?.trim() || 'Sin código')
       setValue(`lines.${index}.unitLabel`, selected.unit?.symbol ?? null)
     }
   }
@@ -316,7 +316,7 @@ export function PurchaseFormModal({
                             { value: '', label: 'Selecciona un producto…' },
                             ...products.map((product) => ({
                               value: product.id,
-                              label: `${product.code} · ${product.name}`,
+                              label: `${product.referenceCode?.trim() || 'Sin código'} · ${product.name}`,
                               meta: product.unit?.symbol ?? undefined,
                               disabled: lines.some(
                                 (line, lineIndex) =>

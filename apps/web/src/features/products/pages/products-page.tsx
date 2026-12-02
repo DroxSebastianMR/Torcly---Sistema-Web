@@ -135,8 +135,8 @@ export default function Page() {
           onCategoryOpen={() => setCategoryFilterOpened(true)}
           onChange={setFilters}
           suggestions={visibleProducts.map((product) => ({
-            value: product.code,
-            label: `${product.name} · ${product.code}`,
+            value: product.referenceCode || product.name,
+            label: `${product.name} · ${product.referenceCode?.trim() || 'Sin código'}`,
           }))}
         />
       </section>

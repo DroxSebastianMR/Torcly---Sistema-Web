@@ -70,7 +70,7 @@ function matchesFilters(
     const search = filters.search.toLowerCase()
     const matches =
       item.name.toLowerCase().includes(search) ||
-      item.code.toLowerCase().includes(search)
+      (item.referenceCode ?? '').toLowerCase().includes(search)
     if (!matches) return false
   }
   if (filters.priority && item.priority !== filters.priority) return false
@@ -84,6 +84,7 @@ function toComputed(
     products: Array<{
       id: string
       code: string
+      referenceCode?: string | null
       name: string
       unitLabel: string | null
       active: boolean
@@ -117,7 +118,7 @@ function toComputed(
         periodDays,
         coverageTargetDays,
       })
-      return { ...computed, productId: product.id, sortOrder: 0 }
+      return { ...computed, referenceCode: product.referenceCode ?? null, productId: product.id, sortOrder: 0 }
     })
     .sort(compareReplenishmentRecommendations)
     .map((item, index) => ({ ...item, sortOrder: index }))
@@ -128,6 +129,7 @@ function toPublicRecommendation(
 ): ReplenishmentRecommendation {
   return {
     code: item.code,
+    referenceCode: item.referenceCode ?? null,
     name: item.name,
     unitLabel: item.unitLabel,
     eligible: item.eligible,

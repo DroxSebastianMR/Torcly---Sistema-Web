@@ -178,6 +178,7 @@ export interface WorkOrderStats {
 export interface WorkOrderCatalogProduct {
   id: string
   code: string
+  referenceCode?: string | null
   name: string
   unit: { name: string; symbol: string }
   salePrice: number

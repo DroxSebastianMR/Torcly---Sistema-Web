@@ -100,7 +100,7 @@ describe('Ficha de producto', () => {
     expect(
       screen.getByRole('heading', { name: 'Filtro de aceite' }),
     ).toBeTruthy()
-    expect(screen.getAllByText('REP-001').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Sin código').length).toBeGreaterThan(0)
     expect(screen.getByText('Filtros')).toBeTruthy()
     expect(screen.getByText('S/ 35.50')).toBeTruthy()
     expect(screen.getByText('Activo')).toBeTruthy()

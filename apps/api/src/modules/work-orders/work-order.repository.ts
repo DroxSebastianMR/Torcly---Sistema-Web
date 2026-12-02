@@ -124,7 +124,7 @@ const workOrderDetailInclude = {
       payments: { select: { type: true, amount: true } },
     },
   },
-  lines: { orderBy: { createdAt: 'asc' } },
+  lines: { orderBy: { createdAt: 'asc' }, include: { product: { select: { referenceCode: true } } } },
 } satisfies Prisma.WorkOrderInclude
 
 export type WorkOrderRecord = Prisma.WorkOrderGetPayload<{
@@ -156,6 +156,7 @@ const workOrderExecutionSelect = {
     select: {
       id: true,
       productId: true,
+      product: { select: { referenceCode: true } },
       name: true,
       code: true,
       unitLabel: true,
@@ -402,6 +403,7 @@ export const workOrdersRepository = {
         select: {
           id: true,
           code: true,
+          referenceCode: true,
           name: true,
           salePrice: true,
           unit: { select: { name: true, symbol: true } },
@@ -418,6 +420,7 @@ export const workOrdersRepository = {
       products: products.map((product) => ({
         id: product.id,
         code: product.code,
+        referenceCode: product.referenceCode,
         name: product.name,
         unit: product.unit,
         salePrice: Number(product.salePrice),

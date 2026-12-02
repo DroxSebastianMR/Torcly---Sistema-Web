@@ -35,6 +35,7 @@ vi.mock('../components/run-detail-modal', () => ({
 
 const eligibleRecommendation: ReplenishmentRecommendation = {
   code: 'RPLA-001',
+  referenceCode: 'REF-123',
   name: 'Filtro de aceite',
   unitLabel: 'und',
   eligible: true,
@@ -202,7 +203,7 @@ describe('Página de reabastecimiento', () => {
     renderPage()
 
     expect(screen.getAllByText('Filtro de aceite').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('RPLA-001').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('REF-123').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Elegible').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Crítica').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Balata').length).toBeGreaterThan(0)

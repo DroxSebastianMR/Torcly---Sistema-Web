@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { searchProductPage } from './product-search.js'
 import {
   type AuditEventType,
@@ -234,7 +235,11 @@ export const productsRepository = {
         () =>
           transaction.product.create({
             ...productListSelect,
-            data: { ...fields, organizationId },
+            data: {
+              ...fields,
+              code: fields.code ?? randomUUID(),
+              organizationId,
+            },
           }),
       )
       await databaseService.measure('products.create.audit', () =>

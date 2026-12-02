@@ -336,11 +336,7 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
       expect(result.status).toBe(201)
       expect(result.body.data.stock).toBe(3.125)
       expect(result.body.data.referenceCode).toBe('REF-9382/A')
-      for (const search of [
-        'valvula co',
-        'VÁLVULA-CO',
-        initialCode.replace('-', ''),
-      ]) {
+      for (const search of ['valvula co', 'VÁLVULA-CO', 'REF9382A']) {
         const found = await agent.get('/api/v1/products').query({ search })
         expect(found.status).toBe(200)
         expect(found.body.data.map((p: { id: string }) => p.id)).toContain(
@@ -373,6 +369,36 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
         where: { organizationId, product: where },
       })
       await databaseService.client.product.deleteMany({ where })
+    }
+  }, 60_000)
+
+  it('crea y edita un producto sin solicitar código interno', async () => {
+    const agent = request.agent(app)
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ identifier: identity.username, password })
+    const input = {
+      name: 'Prueba referencia',
+      referenceCode: 'REF-45/1',
+      categoryId: createdIds.categoryId,
+      unitId: createdIds.unitId,
+      salePrice: 10,
+      minimumStock: 1,
+    }
+    let id = ''
+    try {
+      const created = await agent.post('/api/v1/products').send(input)
+      expect(created.status).toBe(201)
+      expect(created.body.data.referenceCode).toBe('REF-45/1')
+      id = created.body.data.id
+      const updated = await agent
+        .put(`/api/v1/products/${id}`)
+        .send({ ...input, referenceCode: 'REF-46' })
+      expect(updated.status).toBe(200)
+      expect(updated.body.data.referenceCode).toBe('REF-46')
+      expect(updated.body.data.code).toBe(created.body.data.code)
+    } finally {
+      if (id) await databaseService.client.product.delete({ where: { id } })
     }
   }, 60_000)
 
@@ -448,7 +474,7 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
       byCode.body.data.some(
         (p: { id: string }) => p.id === createdIds.productId,
       ),
-    ).toBe(true)
+    ).toBe(false)
 
     const byName = await adminAgent.get(
       `/api/v1/products?search=Filtro&pageSize=50`,
@@ -471,7 +497,7 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
     ).toBe(true)
 
     const combined = await adminAgent.get(
-      `/api/v1/products?search=${code}&categoryId=${createdIds.categoryId}&status=active`,
+      `/api/v1/products?search=Filtro&categoryId=${createdIds.categoryId}&status=active`,
     )
     expect(combined.status).toBe(200)
     expect(combined.body.data).toHaveLength(1)
@@ -551,14 +577,14 @@ describeWithDatabase('Productos integrados con PostgreSQL', () => {
     expect(deactivated.body.data.active).toBe(false)
 
     const stillListed = await adminAgent.get(
-      `/api/v1/products?search=${code}&status=all`,
+      `/api/v1/products?search=aceite&status=all`,
     )
     expect(stillListed.status).toBe(200)
     expect(stillListed.body.data).toHaveLength(1)
     expect(stillListed.body.data[0].active).toBe(false)
 
     const excludedFromActive = await adminAgent.get(
-      `/api/v1/products?search=${code}&status=active`,
+      `/api/v1/products?search=aceite&status=active`,
     )
     expect(excludedFromActive.status).toBe(200)
     expect(excludedFromActive.body.data).toEqual([])

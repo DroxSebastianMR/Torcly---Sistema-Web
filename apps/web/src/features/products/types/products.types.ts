@@ -9,7 +9,7 @@ export interface CatalogItem extends CatalogOption {
 }
 
 export interface ProductInput {
-  code: string
+  code?: string
   barcode: string | null
   referenceCode?: string | null
   name: string
@@ -27,6 +27,7 @@ export interface CreateProductInput extends ProductInput {
 
 export interface Product extends ProductInput {
   id: string
+  code: string
   stock: number
   lowStock: boolean
   active: boolean

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -7,20 +7,10 @@ import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { SmartSelect } from '@/components/ui/smart-select'
 import {
-  appendCatalogCodeSequence,
-  normalizeCatalogCode,
-  suggestProductCode,
-} from '@/lib/catalog-code'
-import { useDebouncedValue } from '@/lib/use-debounced-value'
-import {
   productFormSchema,
   type ProductFormValues,
 } from '../forms/product.schema'
-import {
-  useProductCodeAvailability,
-  useProductMutations,
-} from '../hooks/use-products'
-import { productsService } from '../services/products.service'
+import { useProductMutations } from '../hooks/use-products'
 import type {
   Product,
   ProductInput,
@@ -43,7 +33,6 @@ const inputClass =
   'h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50'
 
 const emptyValues: ProductFormValues = {
-  code: '',
   referenceCode: '',
   name: '',
   description: '',
@@ -72,22 +61,9 @@ export function ProductFormModal({
   const categoryId = useWatch({ control: form.control, name: 'categoryId' })
   const brandId = useWatch({ control: form.control, name: 'brandId' })
   const unitId = useWatch({ control: form.control, name: 'unitId' })
-  const name = useWatch({ control: form.control, name: 'name' })
-  const code = useWatch({ control: form.control, name: 'code' })
   const nameField = form.register('name')
-  const [codeSequence, setCodeSequence] = useState(1)
-  const rejectedCode = useRef('')
   const initializedForm = useRef('')
-  const { reset: resetForm, setValue } = form
-  const brandName = options?.brands.find((brand) => brand.id === brandId)?.name
-  const baseCode = suggestProductCode(name ?? '', brandName)
-  const normalizedCode = normalizeCatalogCode(code ?? '')
-  const debouncedCode = useDebouncedValue(normalizedCode)
-  const codeAvailability = useProductCodeAvailability(
-    debouncedCode,
-    product?.id,
-    open,
-  )
+  const { reset: resetForm } = form
 
   useLayoutEffect(() => {
     if (!open) {
@@ -97,12 +73,9 @@ export function ProductFormModal({
     const formKey = product ? `edit:${product.id}` : 'create'
     if (initializedForm.current === formKey) return
     initializedForm.current = formKey
-    setCodeSequence(1)
-    rejectedCode.current = ''
     resetForm(
       product
         ? {
-            code: product.code,
             referenceCode: product.referenceCode ?? '',
             name: product.name,
             description: product.description ?? '',
@@ -116,58 +89,10 @@ export function ProductFormModal({
     )
   }, [open, product, resetForm])
 
-  useEffect(() => {
-    if (!open || product) return
-    setValue('code', appendCatalogCodeSequence(baseCode, codeSequence), {
-      shouldValidate: false,
-    })
-  }, [baseCode, codeSequence, open, product, setValue])
-
-  useEffect(() => {
-    if (
-      product ||
-      codeAvailability.isFetching ||
-      codeAvailability.data?.available !== false ||
-      !normalizedCode ||
-      normalizedCode !== debouncedCode ||
-      rejectedCode.current === normalizedCode
-    ) {
-      return
-    }
-    rejectedCode.current = normalizedCode
-    setCodeSequence((current) => current + 1)
-  }, [
-    codeAvailability.data?.available,
-    codeAvailability.isFetching,
-    debouncedCode,
-    normalizedCode,
-    product,
-  ])
-
   const submit = form.handleSubmit(async (values) => {
-    const normalizedCode = normalizeCatalogCode(values.code)
-    let availability
-    try {
-      availability = await productsService.checkCodeAvailability(
-        normalizedCode,
-        product?.id,
-      )
-    } catch (error) {
-      toast.error(getProductErrorMessage(error))
-      return
-    }
-    if (!availability.data.available) {
-      form.setError('code', {
-        type: 'validate',
-        message: 'Este código ya pertenece a otro producto.',
-      })
-      return
-    }
-
     const { initialStock, ...fields } = values
     const input: ProductInput = {
       ...fields,
-      code: normalizedCode,
       barcode: product?.barcode ?? null,
       referenceCode: values.referenceCode?.trim() || null,
       name: values.name.trim(),
@@ -219,8 +144,6 @@ export function ProductFormModal({
             form="product-form"
             disabled={
               isSubmitting ||
-              codeAvailability.isFetching ||
-              codeAvailability.data?.available === false ||
               !options?.categories.length ||
               !options.units.length
             }
@@ -256,7 +179,7 @@ export function ProductFormModal({
         onSubmit={submit}
         onKeyDownCapture={(event) => {
           const target = event.target as HTMLInputElement
-          if (event.key === 'Enter' && target.name === 'code') {
+          if (event.key === 'Enter' && target.name === 'referenceCode') {
             event.preventDefault()
             event.stopPropagation()
           }
@@ -300,10 +223,6 @@ export function ProductFormModal({
                   shouldDirty: true,
                   shouldValidate: true,
                 })
-                if (!product) {
-                  setCodeSequence(1)
-                  rejectedCode.current = ''
-                }
               }}
             />
           </Field>
@@ -332,13 +251,6 @@ export function ProductFormModal({
           <Input
             {...nameField}
             placeholder="Nombre comercial del repuesto"
-            onChange={(event) => {
-              nameField.onChange(event)
-              if (!product) {
-                setCodeSequence(1)
-                rejectedCode.current = ''
-              }
-            }}
           />
         </Field>
 
@@ -425,55 +337,8 @@ export function ProductFormModal({
             maxLength={200}
           />
         </Field>
-
-        <Field label="Código del producto" error={fieldError('code')} required>
-          <Input
-            {...form.register('code')}
-            readOnly
-            aria-readonly="true"
-            autoComplete="off"
-            placeholder="Se genera automáticamente"
-            className="cursor-default bg-muted/60 font-mono uppercase text-brand-forest"
-          />
-          <CodeAvailabilityHint
-            code={normalizedCode}
-            checking={codeAvailability.isFetching}
-            available={codeAvailability.data?.available}
-          />
-        </Field>
       </form>
     </Modal>
-  )
-}
-
-function CodeAvailabilityHint({
-  code,
-  checking,
-  available,
-}: {
-  code: string
-  checking: boolean
-  available?: boolean
-}) {
-  const message = !code
-    ? 'Se generará automáticamente al completar los datos del producto.'
-    : checking
-      ? 'Validando el código automático…'
-      : available === false
-        ? 'Generando una variante corta disponible…'
-        : available
-          ? 'Código automático disponible.'
-          : 'Código generado automáticamente y protegido contra edición.'
-
-  return (
-    <span
-      aria-live="polite"
-      className={`block text-xs font-normal ${
-        available === false ? 'text-red-600' : 'text-muted-foreground'
-      }`}
-    >
-      {message}
-    </span>
   )
 }
 

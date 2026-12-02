@@ -58,6 +58,7 @@ function toLineResponse(line: {
   serviceId: string | null
   name: string
   code: string
+  product?: { referenceCode: string | null } | null
   unitLabel: string | null
   unitPrice: unknown
   quantity: unknown
@@ -69,7 +70,7 @@ function toLineResponse(line: {
     productId: line.productId,
     serviceId: line.serviceId,
     name: line.name,
-    code: line.code,
+    code: line.type === 'PRODUCT' ? line.product?.referenceCode?.trim() || 'Sin código' : line.code,
     unitLabel: line.unitLabel,
     unitPrice: Number(line.unitPrice),
     quantity: Number(line.quantity),

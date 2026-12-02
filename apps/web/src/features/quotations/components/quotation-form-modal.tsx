@@ -139,9 +139,9 @@ export function QuotationFormModal({
     () =>
       (catalog.data?.products ?? []).map((p) => ({
         value: p.productId,
-        label: `${p.name} (${p.code})`,
+        label: `${p.name} · ${p.referenceCode?.trim() || 'Sin código'}`,
         meta: currencyFormatter.format(p.salePrice),
-        searchTerms: [p.name, p.code],
+        searchTerms: [p.name, p.referenceCode ?? ''],
       })),
     [catalog.data],
   )
@@ -170,7 +170,7 @@ export function QuotationFormModal({
         type: 'PRODUCT',
         productId: product.productId,
         name: product.name,
-        code: product.code,
+        code: product.referenceCode?.trim() || 'Sin código',
         unitLabel: product.unit.symbol,
         unitPrice: product.salePrice,
         quantity: Math.max(0.1, addQuantity),

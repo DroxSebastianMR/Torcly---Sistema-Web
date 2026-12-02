@@ -62,6 +62,7 @@ function toLineResponse(line: {
   id: string
   productId: string
   productCode: string
+  product?: { referenceCode: string | null } | null
   productName: string
   unitLabel: string | null
   quantity: unknown
@@ -71,7 +72,7 @@ function toLineResponse(line: {
   return {
     id: line.id,
     productId: line.productId,
-    productCode: line.productCode,
+    productCode: line.product?.referenceCode?.trim() || 'Sin código',
     productName: line.productName,
     unitLabel: line.unitLabel,
     quantity: Number(line.quantity),

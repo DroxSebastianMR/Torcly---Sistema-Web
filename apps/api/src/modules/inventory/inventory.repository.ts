@@ -26,6 +26,7 @@ const movementResponseSelect = {
     select: {
       id: true,
       code: true,
+      referenceCode: true,
       name: true,
       unit: { select: { name: true, symbol: true } },
     },

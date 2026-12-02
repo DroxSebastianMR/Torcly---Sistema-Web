@@ -5,15 +5,6 @@ import {
 } from '@/lib/quantity'
 
 export const productFormSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(2, 'Ingresa un código válido.')
-    .max(40)
-    .regex(
-      /^[A-Za-z0-9][A-Za-z0-9._-]*$/,
-      'Usa letras, números, puntos o guiones.',
-    ),
   referenceCode: z.string().trim().max(200).optional(),
   name: z.string().trim().min(2, 'Ingresa el nombre.').max(120),
   description: z.string().trim().max(500),

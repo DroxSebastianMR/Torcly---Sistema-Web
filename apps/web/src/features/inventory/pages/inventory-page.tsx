@@ -83,8 +83,8 @@ export default function Page() {
   const movements = useMovements(movementFilters, view === 'movements')
   const items = existenceQuery.data?.data ?? []
   const suggestions = items.map((item) => ({
-    value: item.code,
-    label: `${item.name} · ${item.code}`,
+    value: item.referenceCode || item.name,
+    label: `${item.name} · ${item.referenceCode?.trim() || 'Sin código'}`,
   })) as readonly SmartSelectOption[]
   const totalProducts = existenceQuery.data?.pagination.total ?? 0
   const totalStock = items.reduce((sum, item) => sum + item.stock, 0)

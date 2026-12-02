@@ -127,7 +127,7 @@ export default function Page() {
             <StatusBadge active={details.active} />
           </div>
           <p className="mt-1 font-mono text-sm text-muted-foreground">
-            {details.code}
+            {details.referenceCode?.trim() || 'Sin código'}
           </p>
         </div>
       </header>
@@ -139,7 +139,11 @@ export default function Page() {
           </h2>
         </header>
         <dl className="grid gap-x-6 gap-y-4 px-5 py-5 sm:grid-cols-2">
-          <Datum label="Código" value={details.code} mono />
+          <Datum
+            label="Código de referencia"
+            value={details.referenceCode?.trim() || 'Sin código'}
+            mono
+          />
           <Datum label="Categoría" value={details.category.name} />
           <Datum label="Marca" value={details.brand?.name ?? 'Sin marca'} />
           <Datum

@@ -15,6 +15,7 @@ export interface ReplenishmentPagination {
 }
 
 export interface ReplenishmentRecommendation {
+  referenceCode?: string | null
   code: string
   name: string
   unitLabel: string | null

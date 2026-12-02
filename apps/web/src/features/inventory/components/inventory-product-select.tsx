@@ -11,7 +11,8 @@ interface Props {
   onChange: (product: ExistenceItem) => void
 }
 
-const label = (product: ExistenceItem) => `${product.name} · ${product.code}`
+const label = (product: ExistenceItem) =>
+  `${product.name} · ${product.referenceCode?.trim() || 'Sin código'}`
 
 export function InventoryProductSelect({
   value,

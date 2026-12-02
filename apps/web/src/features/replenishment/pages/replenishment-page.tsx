@@ -80,9 +80,9 @@ export default function Page() {
 
   const recommendations = eligibility.data?.items ?? []
   const suggestions = recommendations.map((item) => ({
-    value: item.code,
-    label: `${item.name} · ${item.code}`,
-    searchTerms: [item.code, item.name],
+    value: item.referenceCode || item.name,
+    label: `${item.name} · ${item.referenceCode || 'Sin código'}`,
+    searchTerms: [item.referenceCode || '', item.name],
   }))
 
   return (

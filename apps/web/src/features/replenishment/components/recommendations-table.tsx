@@ -113,7 +113,7 @@ function RecommendationCard({
         <div className="min-w-0">
           <p className="truncate font-semibold">{recommendation.name}</p>
           <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {recommendation.code}
+            {recommendation.referenceCode || 'Sin código'}
           </p>
         </div>
         <PriorityBadge priority={recommendation.priority} />
@@ -220,7 +220,7 @@ function RecommendationRow({
             {recommendation.name}
           </p>
           <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {recommendation.code}
+            {recommendation.referenceCode || 'Sin código'}
           </p>
         </td>
         <td className="px-4 py-4">
